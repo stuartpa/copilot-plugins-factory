@@ -30,6 +30,16 @@ class ManifestTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 read_flat(path)
 
+    def test_quoted_values_preserve_hashes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "plugins.yaml")
+            path.write_text(
+                'plugins:\n  - id: demo\n    notes: "Onboarded (PR #1)." # comment\n'
+            )
+            self.assertEqual(read_registry(path)["plugins"][0]["notes"], "Onboarded (PR #1).")
+            path.write_text("notes: 'Onboarded (PR #2).' # comment\n")
+            self.assertEqual(read_flat(path)["notes"], "Onboarded (PR #2).")
+
     def test_repo_registry_is_well_formed(self):
         registry = read_registry(ROOT / "plugins.yaml")
         ids = [plugin["id"] for plugin in registry["plugins"]]

@@ -8,20 +8,20 @@ plugins:
     display_name: TTHP
     repo: stuartpa/tthp
     skill_dir: skills/tthp
-    status: pending-onboarding
-    notes: Confirm which repository holds the TTHP skill currently uploaded to Copilot before onboarding.
+    status: onboarded
+    notes: "Onboarded 2026-12-28 (PR #1, v2.0.0)."
   - id: simul
     display_name: Simul
     repo: stuartpa/simul
-    skill_dir: skills/simul
-    status: pending-onboarding
-    notes: Private repo; layout to be aligned with templates/plugin.
+    skill_dir: copilot/simul
+    status: onboarded
+    notes: "Onboarded 2026-12-28 (PR #2, v0.1.1)."
   - id: 3h-7dof
     display_name: 3 Horizons and 7 Degrees of Freedom
     repo: stuartpa/3h-7dof
     skill_dir: skill/3h-7dof
-    status: pending-onboarding
-    notes: Has its own ci.yml and build script; switch to the factory workflows.
+    status: onboarded
+    notes: "Onboarded 2026-12-28 (PR #2, v0.1.0); uses factory workflows."
   - id: activation-energy
     display_name: Activation Energy
     repo: stuartpa/activation-energy
