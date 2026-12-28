@@ -2,7 +2,7 @@
 
 <One paragraph: what this Microsoft 365 Copilot plugin does for its user.>
 
-Built and released by [copilot-plugins-factory](https://<scrubbed-url-domain>/stuartpa/copilot-plugins-factory).
+Built and released by [copilot-plugins-factory](https://github.com/stuartpa/copilot-plugins-factory).
 
 ## Install
 
@@ -28,7 +28,7 @@ Say `dev feedback <plugin-id>: <what should change>` in Copilot Chat (requires t
 
 ```
 python -m unittest discover -s tests -v
-git clone https://<scrubbed-url-domain>/stuartpa/copilot-plugins-factory .factory
+git clone https://github.com/stuartpa/copilot-plugins-factory .factory
 python .factory/scripts/validate_skill.py --skill skills/<name> --manifest plugin.yaml
 python .factory/evals/run_evals.py --plugin .
 python .factory/scripts/build_skill_zip.py --skill skills/<name> --manifest plugin.yaml

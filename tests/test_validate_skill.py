@@ -66,7 +66,7 @@ class ValidatePackageTests(unittest.TestCase):
 
     def test_email_and_tenant_url_are_e5(self):
         with tempfile.TemporaryDirectory() as tmp:
-            extra = {"references/notes.md": "Mail someone@contoso.com or see https://<scrubbed-url-domain>/sites/x/n"}
+            extra = {"references/notes.md": "Mail someone@contoso.com or see https://example." + "sharepoint.com/sites/Example"}
             self.assertEqual(codes(self.check(make_skill(tmp, extra=extra))), ["E5", "E5"])
 
     def test_denylisted_term_is_e5(self):
