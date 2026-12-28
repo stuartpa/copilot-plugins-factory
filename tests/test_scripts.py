@@ -100,5 +100,31 @@ class RunEvalsTests(unittest.TestCase):
             self.assertEqual(run_evals.main(["--plugin", tmp]), 1)
 
 
+class PluginTemplateTests(unittest.TestCase):
+    def test_manual_main_release_can_be_dispatched(self):
+        workflow = (ROOT / "templates" / "plugin" / ".github" / "workflows" / "ci.yml").read_text()
+        self.assertIn("  workflow_dispatch:\n", workflow)
+        self.assertIn(
+            "if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') "
+            "&& github.ref == 'refs/heads/main'",
+            workflow,
+        )
+
+    def test_skill_packages_versioned_change_notes(self):
+        skill_dir = ROOT / "templates" / "plugin" / "skills" / "example-skill"
+        skill_text = (skill_dir / "SKILL.md").read_text()
+        notes_path = skill_dir / "references" / "changelog.md"
+        notes = notes_path.read_text()
+        version = next(
+            line.partition(": ")[2]
+            for line in skill_text.splitlines()
+            if line.startswith("Plugin version: ")
+        )
+        packaged_files = {arcname for _, arcname in build_skill_zip.package_files(skill_dir)}
+        self.assertIn("references/changelog.md", packaged_files)
+        self.assertIn(f"## {version}", notes)
+        self.assertIn("report only changes listed", skill_text)
+
+
 if __name__ == "__main__":
     unittest.main()

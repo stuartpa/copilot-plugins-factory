@@ -32,4 +32,4 @@ One paragraph: who this is for and the outcome it produces.
 Read-only summary.
 
 ## Version
-Answer "what version are you" with the `Plugin version` line above.
+Answer `"<skill-name> what version are you?"` with the `Plugin version` line above. For "what changed?" questions, read `references/changelog.md` and report only changes listed for that version; do not infer or add other changes.

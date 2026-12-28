@@ -2,6 +2,11 @@
 
 All notable changes to the factory and its `copilot-plugin-dev` skill. Versions follow MAJOR.MINOR.PATCH. The `## <version>` section is used verbatim as the GitHub release notes.
 
+## 0.1.1 - 2026-12-28
+
+- Upgrade and rollback guidance removes the old skill before uploading and verifies the single enabled copy and its version.
+- Plugin templates support manual main-branch releases and include packaged version notes.
+
 ## 0.1.0 - 2026-12-28
 
 - Factory scaffold: skill validator (rules E1-E9), deterministic ZIP packaging, changelog-driven release notes, eval runner, plugin registry.

@@ -19,7 +19,7 @@ Standing objective: continuously improve this Microsoft 365 Copilot plugin from 
 4. Bump `version` in `plugin.yaml` (patch for fixes, minor for new behaviour), add a `## <version> - <date>` section to `CHANGELOG.md`, and update the `Plugin version` line in `SKILL.md`.
 5. Never add personal data, email addresses, tenant URLs or real names of people to any file. CI rejects them.
 6. Run the factory validator before opening the PR when you can:
-   `git clone https://<scrubbed-url-domain>/stuartpa/copilot-plugins-factory .factory && python .factory/scripts/validate_skill.py --skill skills/<name> --manifest plugin.yaml`
+   `git clone https://github.com/stuartpa/copilot-plugins-factory .factory && python .factory/scripts/validate_skill.py --skill skills/<name> --manifest plugin.yaml`
 7. Describe in the PR what the user will notice, in two sentences.
 
 ## Data compatibility

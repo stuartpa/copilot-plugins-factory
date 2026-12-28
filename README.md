@@ -60,10 +60,10 @@ Python 3.12, standard library only. Tests and evals must run with nothing instal
 
 ## Known limits
 
-- Installing or replacing a skill in Microsoft 365 Copilot is a manual upload; no supported API has been found for it. The release notes and `dev upgrade` make it a one-minute step.
+- Installing or upgrading a skill in Microsoft 365 Copilot is a manual upload; no supported API has been found for it. For upgrades, remove the existing skill in **Plugins**, refresh and confirm it is gone, upload the new ZIP once, then refresh and confirm exactly one entry remains and is switched on. In a new chat, ask `"<skill-name> what version are you?"` and confirm the expected version.
 - `llm` evals need a model runner. Until one is configured the suite reports them as skipped rather than passed.
 - Reusable workflows pin `@main` of this repository; plugins get factory improvements immediately, so factory changes must pass this repository's CI first.
 
 ## Status
 
-v0.1.0. First consumers: `activation-energy` (onboarded), `copilot-plugin-dev` (this repository). `tthp`, `simul` and `3h-7dof` are pending onboarding. MIT licence.
+v0.1.1. First consumers: `activation-energy` (onboarded), `copilot-plugin-dev` (this repository). `tthp`, `simul` and `3h-7dof` are pending onboarding. MIT licence.

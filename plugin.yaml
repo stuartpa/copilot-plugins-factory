@@ -1,7 +1,7 @@
 # Manifest for the skill this repository ships. Flat key: value only (see scripts/manifest.py).
 name: copilot-plugin-dev
 display_name: Copilot Plugin Dev
-version: 0.1.0
+version: 0.1.1
 skill_dir: skills/copilot-plugin-dev
 repo: stuartpa/copilot-plugins-factory
 description: Feedback, status, release and upgrade commands for plugins built by the factory.
