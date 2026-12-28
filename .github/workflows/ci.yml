@@ -1,0 +1,36 @@
+# The factory's own CI: test the scripts, then validate and package the copilot-plugin-dev skill
+# using the scripts from this checkout (not from main), so changes are tested before they ship.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Registry is rendered
+        run: python scripts/render_registry.py --check
+      - name: Validate the shipped skill
+        env:
+          FACTORY_DENYLIST: ${{ secrets.FACTORY_DENYLIST }}
+        run: python scripts/validate_skill.py --skill skills/copilot-plugin-dev --manifest plugin.yaml
+      - name: Template plugin evals
+        run: python evals/run_evals.py --plugin templates/plugin
+      - name: Package
+        run: |
+          python scripts/build_skill_zip.py --skill skills/copilot-plugin-dev --manifest plugin.yaml --out-dir dist
+          for z in dist/*.zip; do python scripts/validate_skill.py --zip "$z" --manifest plugin.yaml; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: copilot-plugin-dev
+          path: dist/*.zip

@@ -1,0 +1,15 @@
+# Release the factory's own skill (copilot-plugin-dev) through the same reusable workflow plugins use.
+name: release
+on:
+  push:
+    branches: [main]
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/plugin-release.yml
+    with:
+      skill_dir: skills/copilot-plugin-dev
+      factory_ref: ${{ github.sha }}
+    secrets: inherit

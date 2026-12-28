@@ -1,0 +1,13 @@
+name: feedback
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  triage:
+    permissions:
+      issues: write
+    uses: ./.github/workflows/plugin-feedback.yml
+    with:
+      plugin_id: copilot-plugin-dev
+    secrets: inherit

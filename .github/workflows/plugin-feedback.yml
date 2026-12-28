@@ -1,0 +1,67 @@
+# Reusable: triage a newly opened issue as plugin feedback and, optionally, hand it to the
+# GitHub Copilot coding agent. Caller runs `on: issues: types: [opened]` with `permissions: issues: write`.
+# Auto-assignment needs COPILOT_ASSIGN_TOKEN (fine-grained PAT of a user with Copilot, scoped to the
+# repo with Issues: write). Without it the step is skipped; assign Copilot from the issue or from Copilot Chat.
+name: plugin-feedback
+on:
+  workflow_call:
+    inputs:
+      plugin_id:
+        required: true
+        type: string
+      auto_assign_copilot:
+        required: false
+        type: boolean
+        default: true
+    secrets:
+      COPILOT_ASSIGN_TOKEN:
+        required: false
+
+permissions:
+  issues: write
+
+jobs:
+  triage:
+    if: github.event_name == 'issues' && github.event.action == 'opened'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Label and acknowledge
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const labels = new Set((issue.labels || []).map(l => l.name));
+            labels.add('feedback');
+            labels.add('plugin:${{ inputs.plugin_id }}');
+            await github.rest.issues.addLabels({ ...context.repo, issue_number: issue.number, labels: [...labels] });
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: issue.number,
+              body: 'Feedback **captured** for `${{ inputs.plugin_id }}`. States: captured → dispatched (agent assigned) → released (GitHub release with .zip) → installed (you confirm the version).'
+            });
+      - name: Assign the Copilot coding agent
+        if: inputs.auto_assign_copilot
+        env:
+          GH_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN }}
+          ISSUE_ID: ${{ github.event.issue.node_id }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "COPILOT_ASSIGN_TOKEN not set; skipping auto-assign."
+            exit 0
+          fi
+          BOT_ID=$(gh api graphql -f owner="$OWNER" -f repo="$REPO" -f query='
+            query($owner: String!, $repo: String!) {
+              repository(owner: $owner, name: $repo) {
+                suggestedActors(capabilities: [CAN_BE_ASSIGNED], first: 100) {
+                  nodes { login __typename ... on Bot { id } ... on User { id } }
+                }
+              }
+            }' --jq '.data.repository.suggestedActors.nodes[] | select(.login == "copilot-swe-agent") | .id')
+          if [ -z "$BOT_ID" ]; then
+            echo "Copilot coding agent is not assignable here (enable it under Settings > Copilot > Coding agent)."
+            exit 0
+          fi
+          gh api graphql -f query="mutation { replaceActorsForAssignable(input: { assignableId: \"$ISSUE_ID\", actorIds: [\"$BOT_ID\"] }) { __typename } }"
+          echo "Dispatched to the Copilot coding agent."

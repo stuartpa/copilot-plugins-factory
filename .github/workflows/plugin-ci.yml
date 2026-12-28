@@ -1,0 +1,75 @@
+# Reusable: validate, test, eval and package a Copilot plugin repository.
+# Caller (in the plugin repo):
+#   jobs:
+#     factory:
+#       uses: stuartpa/copilot-plugins-factory/.github/workflows/plugin-ci.yml@main
+#       with: { skill_dir: skills/<name> }
+#       secrets: inherit
+name: plugin-ci
+on:
+  workflow_call:
+    inputs:
+      skill_dir:
+        description: Path to the skill folder (contains SKILL.md)
+        required: true
+        type: string
+      manifest:
+        description: Path to plugin.yaml
+        required: false
+        type: string
+        default: plugin.yaml
+      python_version:
+        required: false
+        type: string
+        default: "3.12"
+      factory_ref:
+        description: Git ref of copilot-plugins-factory to use
+        required: false
+        type: string
+        default: main
+    secrets:
+      FACTORY_TOKEN:
+        description: Token that can read copilot-plugins-factory while it is private. Not needed if the factory is public.
+        required: false
+      FACTORY_DENYLIST:
+        description: Comma-separated terms that must never appear in a package (names, aliases, project codenames).
+        required: false
+
+jobs:
+  validate-test-package:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the factory
+        uses: actions/checkout@v4
+        with:
+          repository: stuartpa/copilot-plugins-factory
+          ref: ${{ inputs.factory_ref }}
+          path: .factory
+          token: ${{ secrets.FACTORY_TOKEN || github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python_version }}
+      - name: Validate skill (rules E1-E9)
+        env:
+          FACTORY_DENYLIST: ${{ secrets.FACTORY_DENYLIST }}
+        run: python .factory/scripts/validate_skill.py --skill "${{ inputs.skill_dir }}" --manifest "${{ inputs.manifest }}"
+      - name: Unit tests
+        run: |
+          if [ -d tests ]; then python -m unittest discover -s tests -v; else echo "no tests/ directory"; fi
+      - name: Functional evals
+        run: |
+          if [ -d evals ]; then python .factory/evals/run_evals.py --plugin .; else echo "no evals/ directory"; fi
+      - name: Package
+        run: python .factory/scripts/build_skill_zip.py --skill "${{ inputs.skill_dir }}" --manifest "${{ inputs.manifest }}" --out-dir dist
+      - name: Validate package
+        env:
+          FACTORY_DENYLIST: ${{ secrets.FACTORY_DENYLIST }}
+        run: |
+          for z in dist/*.zip; do python .factory/scripts/validate_skill.py --zip "$z" --manifest "${{ inputs.manifest }}"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skill-package
+          path: dist/*.zip

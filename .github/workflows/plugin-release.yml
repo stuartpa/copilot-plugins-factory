@@ -1,0 +1,89 @@
+# Reusable: when the version in plugin.yaml has no tag yet, build the package and publish
+# a GitHub release v<version> with the .zip and the CHANGELOG section as notes.
+# Caller: run on push to main, after plugin-ci, with `permissions: contents: write`.
+name: plugin-release
+on:
+  workflow_call:
+    inputs:
+      skill_dir:
+        required: true
+        type: string
+      manifest:
+        required: false
+        type: string
+        default: plugin.yaml
+      python_version:
+        required: false
+        type: string
+        default: "3.12"
+      factory_ref:
+        required: false
+        type: string
+        default: main
+    secrets:
+      FACTORY_TOKEN:
+        required: false
+      FACTORY_DENYLIST:
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the factory
+        uses: actions/checkout@v4
+        with:
+          repository: stuartpa/copilot-plugins-factory
+          ref: ${{ inputs.factory_ref }}
+          path: .factory
+          token: ${{ secrets.FACTORY_TOKEN || github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python_version }}
+      - name: Read manifest
+        id: meta
+        run: |
+          python - "${{ inputs.manifest }}" >> "$GITHUB_OUTPUT" <<'PY'
+          import sys
+          sys.path.insert(0, ".factory/scripts")
+          from manifest import read_flat
+          m = read_flat(sys.argv[1])
+          print(f"name={m['name']}")
+          print(f"version={m['version']}")
+          PY
+      - name: Is this version already released?
+        id: tag
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v${{ steps.meta.outputs.version }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Validate and package
+        if: steps.tag.outputs.exists == 'false'
+        env:
+          FACTORY_DENYLIST: ${{ secrets.FACTORY_DENYLIST }}
+        run: |
+          python .factory/scripts/validate_skill.py --skill "${{ inputs.skill_dir }}" --manifest "${{ inputs.manifest }}"
+          python .factory/scripts/build_skill_zip.py --skill "${{ inputs.skill_dir }}" --manifest "${{ inputs.manifest }}" --out-dir dist
+          python .factory/scripts/changelog_section.py CHANGELOG.md "${{ steps.meta.outputs.version }}" > dist/RELEASE_NOTES.md
+          echo "" >> dist/RELEASE_NOTES.md
+          echo "Install: download the .zip, open Plugins in Microsoft 365 Copilot, upload or replace the skill, then ask it \"what version are you\"." >> dist/RELEASE_NOTES.md
+      - name: Publish release
+        if: steps.tag.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.meta.outputs.version }}" dist/*.zip \
+            --target "$GITHUB_SHA" \
+            --title "${{ steps.meta.outputs.name }} v${{ steps.meta.outputs.version }}" \
+            --notes-file dist/RELEASE_NOTES.md
+      - name: Nothing to release
+        if: steps.tag.outputs.exists == 'true'
+        run: echo "v${{ steps.meta.outputs.version }} already exists. Bump version in ${{ inputs.manifest }} (and CHANGELOG.md, SKILL.md) to release again."
