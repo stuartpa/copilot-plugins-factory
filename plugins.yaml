@@ -1,0 +1,36 @@
+# Registry of plugins built by this factory. Source of truth for the copilot-plugin-dev skill.
+# After editing, run: python scripts/render_registry.py   (CI fails if registry.md is stale)
+factory:
+  repo: stuartpa/copilot-plugins-factory
+
+plugins:
+  - id: tthp
+    display_name: TTHP
+    repo: stuartpa/tthp
+    skill_dir: skills/tthp
+    status: pending-onboarding
+    notes: Confirm which repository holds the TTHP skill currently uploaded to Copilot before onboarding.
+  - id: simul
+    display_name: Simul
+    repo: stuartpa/simul
+    skill_dir: skills/simul
+    status: pending-onboarding
+    notes: Private repo; layout to be aligned with templates/plugin.
+  - id: 3h-7dof
+    display_name: 3 Horizons and 7 Degrees of Freedom
+    repo: stuartpa/3h-7dof
+    skill_dir: skill/3h-7dof
+    status: pending-onboarding
+    notes: Has its own ci.yml and build script; switch to the factory workflows.
+  - id: activation-energy
+    display_name: Activation Energy
+    repo: stuartpa/activation-energy
+    skill_dir: skills/activation-energy
+    status: onboarded
+    notes: First plugin created from templates/plugin.
+  - id: copilot-plugin-dev
+    display_name: Copilot Plugin Dev
+    repo: stuartpa/copilot-plugins-factory
+    skill_dir: skills/copilot-plugin-dev
+    status: onboarded
+    notes: The factory's own feedback and release skill; ships from this repository.

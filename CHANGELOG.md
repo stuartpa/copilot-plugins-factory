@@ -1,0 +1,10 @@
+# Changelog
+
+All notable changes to the factory and its `copilot-plugin-dev` skill. Versions follow MAJOR.MINOR.PATCH. The `## <version>` section is used verbatim as the GitHub release notes.
+
+## 0.1.0 - 2026-12-28
+
+- Factory scaffold: skill validator (rules E1-E9), deterministic ZIP packaging, changelog-driven release notes, eval runner, plugin registry.
+- Reusable GitHub Actions workflows: `plugin-ci.yml`, `plugin-release.yml`, `plugin-feedback.yml`.
+- `copilot-plugin-dev` skill: dev feedback / bug / fix / status / releases / upgrade / rollback / health.
+- `templates/plugin`: starting layout for a new plugin repository.
