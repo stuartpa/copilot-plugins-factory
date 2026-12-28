@@ -1,0 +1,104 @@
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "evals"))
+import build_skill_zip  # noqa: E402
+import changelog_section  # noqa: E402
+import render_registry  # noqa: E402
+import run_evals  # noqa: E402
+from manifest import read_flat, read_registry  # noqa: E402
+
+SKILL = "---\nname: demo\ndescription: Demo.\n---\n\nPlugin version: 0.1.0\n"
+
+
+class ManifestTests(unittest.TestCase):
+    def test_read_flat_values_and_comments(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "plugin.yaml")
+            path.write_text('# manifest\nname: demo  # inline comment\nversion: "0.1.0"\n\nnote: a: b #tag\n')
+            self.assertEqual(read_flat(path), {"name": "demo", "version": "0.1.0", "note": "a: b"})
+
+    def test_read_flat_rejects_nesting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "plugin.yaml")
+            path.write_text("skills:\n  - a\n")
+            with self.assertRaises(ValueError):
+                read_flat(path)
+
+    def test_repo_registry_is_well_formed(self):
+        registry = read_registry(ROOT / "plugins.yaml")
+        ids = [plugin["id"] for plugin in registry["plugins"]]
+        self.assertEqual(len(ids), len(set(ids)), "duplicate plugin ids")
+        self.assertIn("copilot-plugin-dev", ids)
+        for plugin in registry["plugins"]:
+            for key in ("id", "display_name", "repo", "skill_dir", "status"):
+                self.assertIn(key, plugin, f"{plugin.get('id')} is missing {key}")
+            self.assertIn(plugin["status"], {"onboarded", "pending-onboarding", "planned"})
+
+    def test_rendered_registry_is_committed(self):
+        self.assertEqual(render_registry.main(["--check"]), 0)
+
+
+class BuildZipTests(unittest.TestCase):
+    def make_skill(self, tmp):
+        skill = Path(tmp, "demo")
+        (skill / "scripts" / "__pycache__").mkdir(parents=True)
+        (skill / "SKILL.md").write_text(SKILL)
+        (skill / "scripts" / "x.py").write_text("print('x')\n")
+        (skill / "scripts" / "__pycache__" / "x.cpython-312.pyc").write_bytes(b"\x00")
+        (skill / ".DS_Store").write_bytes(b"\x00")
+        return skill
+
+    def test_skill_md_at_root_and_junk_excluded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = build_skill_zip.build(self.make_skill(tmp), Path(tmp, "dist", "demo.zip"))
+            names = zipfile.ZipFile(out).namelist()
+            self.assertEqual(names, ["SKILL.md", "scripts/x.py"])
+
+    def test_build_is_deterministic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            skill = self.make_skill(tmp)
+            first = build_skill_zip.build(skill, Path(tmp, "a.zip")).read_bytes()
+            second = build_skill_zip.build(skill, Path(tmp, "b.zip")).read_bytes()
+            self.assertEqual(first, second)
+
+    def test_archive_named_from_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            skill = self.make_skill(tmp)
+            Path(tmp, "plugin.yaml").write_text("name: demo\nversion: 0.1.0\n")
+            code = build_skill_zip.main(
+                ["--skill", str(skill), "--manifest", str(Path(tmp, "plugin.yaml")), "--out-dir", str(Path(tmp, "dist"))]
+            )
+            self.assertEqual(code, 0)
+            self.assertTrue(Path(tmp, "dist", "demo-0.1.0.zip").is_file())
+
+
+class ChangelogTests(unittest.TestCase):
+    TEXT = "# Changelog\n\n## 0.2.0 - 2026-12-30\n\n- Two.\n\n## [0.1.0] - 2026-12-28\n\n- One.\n- One more.\n"
+
+    def test_section_extraction(self):
+        self.assertEqual(changelog_section.section(self.TEXT, "0.2.0"), "- Two.")
+        self.assertEqual(changelog_section.section(self.TEXT, "0.1.0"), "- One.\n- One more.")
+        self.assertIsNone(changelog_section.section(self.TEXT, "9.9.9"))
+
+
+class RunEvalsTests(unittest.TestCase):
+    def test_template_plugin_evals_pass(self):
+        self.assertEqual(run_evals.main(["--plugin", str(ROOT / "templates" / "plugin")]), 0)
+
+    def test_failing_script_eval_returns_1(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "evals").mkdir()
+            Path(tmp, "evals", "bad.yaml").write_text(
+                "name: bad\nkind: script\ncommand: python -c \"print('hello')\"\nexpect_contains: goodbye\n"
+            )
+            self.assertEqual(run_evals.main(["--plugin", tmp]), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

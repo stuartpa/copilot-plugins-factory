@@ -1,0 +1,3 @@
+interface:
+  display_name: "Copilot Plugin Dev"
+  short_description: "Turn feedback on your Copilot plugins into GitHub issues, agent fixes and installable releases."
