@@ -7,8 +7,10 @@ Built and released by [copilot-plugins-factory](https://<scrubbed-url-domain>/st
 ## Install
 
 1. Download the `.zip` from the latest [release](../../releases/latest).
-2. In Microsoft 365 Copilot, open **Plugins** and upload or replace the skill.
-3. Ask the plugin `what version are you` and check it matches the release.
+2. For an upgrade, in Microsoft 365 Copilot open **Plugins**, remove the existing copy of the skill, refresh and confirm it is gone. Skip this step for a first install.
+3. Upload the new ZIP once.
+4. Refresh and confirm exactly one entry remains and is switched on.
+5. In a new chat, ask `"<skill-name> what version are you?"` and confirm it reports the release version.
 
 Your data files are kept in your own storage and are not part of the package; upgrading does not touch them.
 

@@ -5,7 +5,7 @@ description: Engineering interface for the user's own Microsoft 365 Copilot plug
 
 # Copilot Plugin Dev
 
-Plugin version: 0.1.0
+Plugin version: 0.1.1
 
 The user builds and uses their own Copilot plugins every day. This skill is the one place they report friction and get a validated new release back, without opening an IDE. It is deliberately independent of the plugins it improves: a broken plugin must still be reportable.
 
@@ -49,11 +49,12 @@ Show the latest release (tag, date, asset name) and the two before it. Compare w
 
 ### `dev upgrade <plugin>`
 1. Point to the latest release asset URL.
-2. Steps: download the `.zip`; in Copilot open **Plugins**, replace or re-upload the skill; ask the plugin `what version are you` to verify.
-3. State that data files are unaffected (see rule 5). Mark **installed** only after the user confirms the version.
+2. Download the `.zip`. In Copilot open **Plugins**, remove the existing skill, refresh and confirm it is gone, then upload the new ZIP once.
+3. Refresh and confirm exactly one entry remains and it is switched on. In a new chat, ask `"<skill-name> what version are you?"` and confirm it reports the new version.
+4. State that data files are unaffected (see rule 5). Mark **installed** only after the user confirms the version.
 
 ### `dev rollback <plugin>`
-Same as upgrade, using the previous release asset. Note any CHANGELOG items that mention data format changes.
+Follow the upgrade steps using the previous release asset and confirm the rolled-back version. Note any CHANGELOG items that mention data format changes.
 
 ### `dev health`
 For every plugin in the registry: status, latest release version, open feedback count, last CI result where available. Highlight anything `pending-onboarding`.

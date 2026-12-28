@@ -74,7 +74,7 @@ jobs:
           python .factory/scripts/build_skill_zip.py --skill "${{ inputs.skill_dir }}" --manifest "${{ inputs.manifest }}" --out-dir dist
           python .factory/scripts/changelog_section.py CHANGELOG.md "${{ steps.meta.outputs.version }}" > dist/RELEASE_NOTES.md
           echo "" >> dist/RELEASE_NOTES.md
-          echo "Install: download the .zip, open Plugins in Microsoft 365 Copilot, upload or replace the skill, then ask it \"what version are you\"." >> dist/RELEASE_NOTES.md
+          echo "Install/upgrade: in Microsoft 365 Copilot Plugins, remove the existing copy of the skill; refresh and confirm it is gone; upload this ZIP once; refresh and confirm exactly one entry remains and is switched on; then, in a new chat, ask \"${{ steps.meta.outputs.name }} what version are you?\" and confirm it reports ${{ steps.meta.outputs.version }}." >> dist/RELEASE_NOTES.md
       - name: Publish release
         if: steps.tag.outputs.exists == 'false'
         env:
