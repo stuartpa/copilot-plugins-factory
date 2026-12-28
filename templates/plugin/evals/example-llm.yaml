@@ -1,0 +1,5 @@
+# A behavioural eval that needs a model runner. Reported as SKIP until one is configured.
+name: example-confirms-saves
+kind: llm
+prompt: Do the thing for X and save it.
+expect: The answer ends with "Saved to <file>" or "Not saved, copy below"; it never claims a save the tool did not confirm.

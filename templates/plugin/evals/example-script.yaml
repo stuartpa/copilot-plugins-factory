@@ -1,0 +1,7 @@
+# A deterministic eval: runs a command and checks its output. Copy and adapt.
+name: example-script-runs
+kind: script
+command: python -c "print('hello from the example skill')"
+expect_exit: 0
+expect_contains: hello from the example skill
+expect_not_contains: Traceback

@@ -1,0 +1,35 @@
+# <Plugin display name>
+
+<One paragraph: what this Microsoft 365 Copilot plugin does for its user.>
+
+Built and released by [copilot-plugins-factory](https://<scrubbed-url-domain>/stuartpa/copilot-plugins-factory).
+
+## Install
+
+1. Download the `.zip` from the latest [release](../../releases/latest).
+2. In Microsoft 365 Copilot, open **Plugins** and upload or replace the skill.
+3. Ask the plugin `what version are you` and check it matches the release.
+
+Your data files are kept in your own storage and are not part of the package; upgrading does not touch them.
+
+## Use
+
+| Say | It does |
+|---|---|
+| "..." | ... |
+
+## Feedback
+
+Say `dev feedback <plugin-id>: <what should change>` in Copilot Chat (requires the `copilot-plugin-dev` skill), or open a [feedback issue](../../issues/new/choose). Every issue can be assigned to the Copilot coding agent; a green PR merged to `main` with a version bump produces a new release automatically.
+
+## Develop
+
+```
+python -m unittest discover -s tests -v
+git clone https://<scrubbed-url-domain>/stuartpa/copilot-plugins-factory .factory
+python .factory/scripts/validate_skill.py --skill skills/<name> --manifest plugin.yaml
+python .factory/evals/run_evals.py --plugin .
+python .factory/scripts/build_skill_zip.py --skill skills/<name> --manifest plugin.yaml
+```
+
+Layout, conventions and the release rules are in `AGENTS.md`.

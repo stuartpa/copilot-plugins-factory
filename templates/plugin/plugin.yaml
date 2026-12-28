@@ -1,0 +1,7 @@
+# Flat key: value only (see copilot-plugins-factory/scripts/manifest.py).
+name: example-skill
+display_name: Example Skill
+version: 0.1.0
+skill_dir: skills/example-skill
+repo: <owner>/<repo>
+description: One sentence.

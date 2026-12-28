@@ -1,0 +1,41 @@
+name: Plugin feedback
+description: Report a bug or ask for an improvement to this Copilot plugin. Sanitise names, emails and links first.
+title: "[feedback] example-skill: "
+labels: [feedback]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options: [bug, improvement, idea]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Installed version
+      description: Ask the plugin "what version are you".
+      placeholder: 0.1.0
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: Observed behaviour, including the command or phrasing used. No names, emails or tenant links.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What I expected
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: How to reproduce; shape of the data involved (never the data itself); surface (Chat, Cowork, mobile).
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity (bugs)
+      options: [blocking, annoying, minor]

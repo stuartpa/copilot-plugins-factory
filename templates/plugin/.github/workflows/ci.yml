@@ -1,0 +1,22 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  factory:
+    uses: stuartpa/copilot-plugins-factory/.github/workflows/plugin-ci.yml@main
+    with:
+      skill_dir: skills/example-skill
+    secrets: inherit
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: factory
+    permissions:
+      contents: write
+    uses: stuartpa/copilot-plugins-factory/.github/workflows/plugin-release.yml@main
+    with:
+      skill_dir: skills/example-skill
+    secrets: inherit

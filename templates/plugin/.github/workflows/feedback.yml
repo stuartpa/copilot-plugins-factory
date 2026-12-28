@@ -1,0 +1,13 @@
+name: feedback
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  triage:
+    permissions:
+      issues: write
+    uses: stuartpa/copilot-plugins-factory/.github/workflows/plugin-feedback.yml@main
+    with:
+      plugin_id: example-skill
+    secrets: inherit
