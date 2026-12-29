@@ -16,6 +16,9 @@ _KV = re.compile(r"^([A-Za-z_][\w-]*):(?:\s+(.*?))?\s*$")
 
 
 def _uncomment(line: str) -> str:
+    quoted = re.match(r"""^\s*(?:-\s+)?[A-Za-z_][\w-]*:\s*(["']).*?\1(?=\s*(?:#|$))""", line)
+    if quoted:
+        return quoted.group()
     return re.sub(r"(^|\s)#.*$", "", line).rstrip()
 
 

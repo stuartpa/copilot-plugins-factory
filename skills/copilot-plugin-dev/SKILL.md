@@ -5,7 +5,7 @@ description: Engineering interface for the user's own Microsoft 365 Copilot plug
 
 # Copilot Plugin Dev
 
-Plugin version: 0.1.1
+Plugin version: 0.1.2
 
 The user builds and uses their own Copilot plugins every day. This skill is the one place they report friction and get a validated new release back, without opening an IDE. It is deliberately independent of the plugins it improves: a broken plugin must still be reportable.
 
