@@ -5,7 +5,7 @@ description: Engineering interface for the user's own Microsoft 365 Copilot plug
 
 # Copilot Plugin Dev
 
-Plugin version: 0.1.2
+Plugin version: 0.1.3
 
 The user builds and uses their own Copilot plugins every day. This skill is the one place they report friction and get a validated new release back, without opening an IDE. It is deliberately independent of the plugins it improves: a broken plugin must still be reportable.
 
@@ -49,12 +49,14 @@ Show the latest release (tag, date, asset name) and the two before it. Compare w
 
 ### `dev upgrade <plugin>`
 1. Point to the latest release asset URL.
-2. Download the `.zip`. In Copilot open **Plugins**, remove the existing skill, refresh and confirm it is gone, then upload the new ZIP once.
-3. Refresh and confirm exactly one entry remains and it is switched on. In a new chat, ask `"<skill-name> what version are you?"` and confirm it reports the new version.
-4. State that data files are unaffected (see rule 5). Mark **installed** only after the user confirms the version.
+2. Download the `<name>-<version>.zip`. In Copilot open **Plugins**, open the skill and select **Edit** (Agent & Skill Builder), then **Upload and replace** with the ZIP. Check that the **Instructions** pane shows the expected `Plugin version:` line.
+3. Select **Update** (top right) and wait for confirmation. Close the builder, refresh Plugins (Ctrl+F5), and check the details page shows the expected version.
+4. In a new chat, ask `"<skill-name> what version are you?"` and confirm it reports the expected version. State that data files are unaffected (see rule 5). Mark **installed** only after the user confirms the version.
+
+For a first install, use **Plugins → Add → Upload**, then refresh and confirm exactly one entry is present and switched on. Delete may not remove an entry; the details page can show stale instructions until **Update** is selected and the page is refreshed.
 
 ### `dev rollback <plugin>`
-Follow the upgrade steps using the previous release asset and confirm the rolled-back version. Note any CHANGELOG items that mention data format changes.
+Follow the upgrade steps using the previous release ZIP with **Edit → Upload and replace**, and confirm the rolled-back version. Note any CHANGELOG items that mention data format changes.
 
 ### `dev health`
 For every plugin in the registry: status, latest release version, open feedback count, last CI result where available. Highlight anything `pending-onboarding`.

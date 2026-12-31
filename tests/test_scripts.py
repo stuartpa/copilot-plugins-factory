@@ -1,4 +1,5 @@
 import sys
+import subprocess
 import tempfile
 import unittest
 import zipfile
@@ -95,6 +96,37 @@ class ChangelogTests(unittest.TestCase):
         self.assertEqual(changelog_section.section(self.TEXT, "0.2.0"), "- Two.")
         self.assertEqual(changelog_section.section(self.TEXT, "0.1.0"), "- One.\n- One more.")
         self.assertIsNone(changelog_section.section(self.TEXT, "9.9.9"))
+
+
+class ReleaseWorkflowTests(unittest.TestCase):
+    def test_release_notes_and_asset(self):
+        workflow = (ROOT / ".github" / "workflows" / "plugin-release.yml").read_text()
+        package_step = workflow.split("      - name: Validate and package\n", 1)[1]
+        commands = package_step.split("        run: |\n", 1)[1].split("      - name:", 1)[0]
+        commands = "\n".join(line[10:] for line in commands.splitlines())
+        commands = commands.replace("${{ inputs.skill_dir }}", "skills/demo")
+        commands = commands.replace("${{ inputs.manifest }}", "plugin.yaml")
+        commands = commands.replace("${{ steps.meta.outputs.name }}", "demo")
+        commands = commands.replace("${{ steps.meta.outputs.version }}", "0.1.0")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".factory").mkdir()
+            (root / ".factory" / "scripts").symlink_to(ROOT / "scripts", target_is_directory=True)
+            (root / "skills" / "demo").mkdir(parents=True)
+            (root / "skills" / "demo" / "SKILL.md").write_text(SKILL)
+            (root / "plugin.yaml").write_text("name: demo\nversion: 0.1.0\n")
+            (root / "CHANGELOG.md").write_text("# Changelog\n\n## 0.1.0 - 2026-12-31\n\n- First.\n")
+            subprocess.run(["bash", "-e", "-c", commands], cwd=root, check=True, capture_output=True, text=True)
+            notes = (root / "dist" / "RELEASE_NOTES.md").read_text()
+            self.assertTrue((root / "dist" / "demo-0.1.0.zip").is_file())
+        self.assertIn("- First.", notes)
+        self.assertNotIn("remove the existing", notes.lower())
+        for step in ("Edit", "Upload and replace", "Instructions", "Plugin version:", "Update",
+                     "confirmation", "refresh", "details page", "new chat", "demo what version are you?",
+                     "Add", "Upload", "exactly one entry"):
+            self.assertIn(step.lower(), notes.lower())
+        self.assertIn('dist/${{ steps.meta.outputs.name }}-${{ steps.meta.outputs.version }}.zip', workflow)
+        self.assertNotIn("dist/*.zip", workflow)
 
 
 class RunEvalsTests(unittest.TestCase):

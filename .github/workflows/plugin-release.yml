@@ -74,13 +74,15 @@ jobs:
           python .factory/scripts/build_skill_zip.py --skill "${{ inputs.skill_dir }}" --manifest "${{ inputs.manifest }}" --out-dir dist
           python .factory/scripts/changelog_section.py CHANGELOG.md "${{ steps.meta.outputs.version }}" > dist/RELEASE_NOTES.md
           echo "" >> dist/RELEASE_NOTES.md
-          echo "Install/upgrade: in Microsoft 365 Copilot Plugins, remove the existing copy of the skill; refresh and confirm it is gone; upload this ZIP once; refresh and confirm exactly one entry remains and is switched on; then, in a new chat, ask \"${{ steps.meta.outputs.name }} what version are you?\" and confirm it reports ${{ steps.meta.outputs.version }}." >> dist/RELEASE_NOTES.md
+          echo "Upgrade or rollback: in Microsoft 365 Copilot Plugins, open the skill and select Edit (Agent & Skill Builder), then Upload and replace with the desired release ZIP. Check the Instructions pane shows Plugin version: ${{ steps.meta.outputs.version }} (or the selected rollback version), select Update and wait for confirmation. Close the builder, refresh Plugins (Ctrl+F5), and check the details page shows that version. In a new chat, ask \"${{ steps.meta.outputs.name }} what version are you?\" and confirm it reports that version." >> dist/RELEASE_NOTES.md
+          echo "First install: Plugins → Add → Upload, then refresh and confirm exactly one entry is present and switched on." >> dist/RELEASE_NOTES.md
+          echo "Known limitations: Delete may not remove the entry; the details page can show stale instructions until Update is selected and the page is refreshed." >> dist/RELEASE_NOTES.md
       - name: Publish release
         if: steps.tag.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v${{ steps.meta.outputs.version }}" dist/*.zip \
+          gh release create "v${{ steps.meta.outputs.version }}" "dist/${{ steps.meta.outputs.name }}-${{ steps.meta.outputs.version }}.zip" \
             --target "$GITHUB_SHA" \
             --title "${{ steps.meta.outputs.name }} v${{ steps.meta.outputs.version }}" \
             --notes-file dist/RELEASE_NOTES.md
