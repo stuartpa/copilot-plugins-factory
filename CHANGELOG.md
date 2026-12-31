@@ -2,6 +2,11 @@
 
 All notable changes to the factory and its `copilot-plugin-dev` skill. Versions follow MAJOR.MINOR.PATCH. The `## <version>` section is used verbatim as the GitHub release notes.
 
+## 0.1.3 - 2026-12-31
+
+- Upgrade and rollback through Edit → Upload and replace, save with Update, and verify the refreshed details page and a new chat.
+- Release notes include the replacement and first-install steps; releases publish only the versioned ZIP asset.
+
 ## 0.1.2 - 2026-12-28
 
 - Update the registry for the onboarded TTHP, Simul and 3h-7dof plugins, including Simul's skill directory.

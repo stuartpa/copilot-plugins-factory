@@ -58,12 +58,24 @@ python evals/run_evals.py --plugin templates/plugin
 
 Python 3.12, standard library only. Tests and evals must run with nothing installed.
 
+## Install, upgrade or rollback
+
+For an upgrade, download the new `<name>-<version>.zip` release asset; for a rollback, use the previous release ZIP instead.
+
+1. In Microsoft 365 Copilot, open **Plugins**, open the skill, and select **Edit** (Agent & Skill Builder).
+2. Select **Upload and replace** and upload the release ZIP. Check that the **Instructions** pane shows the expected `Plugin version:` line.
+3. Select **Update** (top right) and wait for confirmation.
+4. Close the builder, refresh Plugins (Ctrl+F5), and check the details page shows the expected version.
+5. In a new chat, ask `"<skill-name> what version are you?"` and confirm the expected version.
+
+For a first install, use **Plugins → Add → Upload**, then refresh and confirm exactly one entry is present and switched on.
+
 ## Known limits
 
-- Installing or upgrading a skill in Microsoft 365 Copilot is a manual upload; no supported API has been found for it. For upgrades, remove the existing skill in **Plugins**, refresh and confirm it is gone, upload the new ZIP once, then refresh and confirm exactly one entry remains and is switched on. In a new chat, ask `"<skill-name> what version are you?"` and confirm the expected version.
+- Installing or upgrading a skill in Microsoft 365 Copilot is a manual upload; no supported API has been found for it. Delete may not remove the entry, and the details page can show stale instructions until **Update** is selected and the page is refreshed.
 - `llm` evals need a model runner. Until one is configured the suite reports them as skipped rather than passed.
 - Reusable workflows pin `@main` of this repository; plugins get factory improvements immediately, so factory changes must pass this repository's CI first.
 
 ## Status
 
-v0.1.1. First consumers: `activation-energy` (onboarded), `copilot-plugin-dev` (this repository). `tthp`, `simul` and `3h-7dof` are pending onboarding. MIT licence.
+v0.1.3. First consumers: `activation-energy` (onboarded), `copilot-plugin-dev` (this repository). `tthp`, `simul` and `3h-7dof` are pending onboarding. MIT licence.
